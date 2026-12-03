@@ -18,14 +18,15 @@ func NewAnalyzer(s Settings) *analysis.Analyzer {
 	if !s.DisableBuiltin {
 		// Default excludes for Unmarshal/Decode methods https://github.com/raeperd/recvcheck/issues/17
 		a.excluded = map[string]struct{}{
-			"*.UnmarshalText":     {},
-			"*.UnmarshalJSON":     {},
-			"*.UnmarshalJSONFrom": {},
-			"*.UnmarshalYAML":     {},
-			"*.UnmarshalXML":      {},
-			"*.UnmarshalBinary":   {},
-			"*.GobDecode":         {},
-			"*.Scan":              {},
+			"*.UnmarshalText":         {},
+			"*.UnmarshalJSON":         {},
+			"*.UnmarshalJSONFrom":     {},
+			"*.UnmarshalYAML":         {},
+			"*.UnmarshalXML":          {},
+			"*.UnmarshalBinary":       {},
+			"*.GobDecode":             {},
+			"*.UnmarshalMapstructure": {},
+			"*.Scan":                  {},
 		}
 	}
 
@@ -52,6 +53,7 @@ type Settings struct {
 	//   - "UnmarshalXML"
 	//   - "UnmarshalBinary"
 	//   - "GobDecode"
+	//   - "UnmarshalMapstructure"
 	//   - "Scan"
 	DisableBuiltin bool
 

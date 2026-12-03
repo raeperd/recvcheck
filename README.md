@@ -107,7 +107,7 @@ linters-settings:
 
 Unmarshal and Scan methods are excluded by default as they must use pointer receivers:
 - `*.UnmarshalText`, `*.UnmarshalJSON`, `*.UnmarshalJSONFrom`, `*.UnmarshalYAML`
-- `*.UnmarshalXML`, `*.UnmarshalBinary`, `*.GobDecode`, `*.Scan`
+- `*.UnmarshalXML`, `*.UnmarshalBinary`, `*.GobDecode`, `*.UnmarshalMapstructure`, `*.Scan`
 
 ## Examples
 
