@@ -35,7 +35,7 @@ func main() {
     rpc := &RPC{done: make(chan struct{})}
     go rpc.compute()         // Locks original mutex
     version := rpc.version() // Uses copied mutex - RACE!
-    // ...
+    fmt.Println(version)
 }
 ```
 
@@ -67,9 +67,12 @@ Mixed receivers make code behavior unpredictable and harder to reason about.
 ```bash
 # Standalone
 go install github.com/raeperd/recvcheck/cmd/recvcheck@latest
+```
 
+```yaml
 # With golangci-lint (recommended)
 # Add to .golangci.yml:
+version: "2"
 linters:
   enable:
     - recvcheck
@@ -85,22 +88,36 @@ golangci-lint run
 
 Output:
 ```
-main.go:8:1: the methods of "RPC" use pointer receiver and non-pointer receiver
+main.go:8:6: the methods of "RPC" use pointer receiver and non-pointer receiver.
 ```
 
 ## Configuration
 
 ```yaml
 # .golangci.yml
-linters-settings:
-  recvcheck:
-    # Disable default exclusions (UnmarshalJSON, etc.)
-    disable-builtin: false
-    
-    # Custom exclusions
-    exclusions:
-      - "Server.Shutdown"   # Specific method
-      - "*.String"          # All String methods
+version: "2"
+linters:
+  enable:
+    - recvcheck
+  settings:
+    recvcheck:
+      # Disable default exclusions (UnmarshalJSON, etc.)
+      disable-builtin: false
+
+      # Custom exclusions
+      exclusions:
+        - "Server.Shutdown"   # Specific method
+        - "*.String"          # All String methods
+```
+
+The standalone command does not read `.golangci.yml`; pass flags instead:
+
+```bash
+# Custom exclusions
+recvcheck -exclusions='Server.Shutdown,*.String' ./...
+
+# Disable default exclusions
+recvcheck -no-builtin-exclude-method ./...
 ```
 
 ### Default Exclusions
@@ -113,14 +130,14 @@ Unmarshal and Scan methods are excluded by default as they must use pointer rece
 
 ❌ **Bad** - Mixed receivers:
 ```go
-func (u *User) SetName(name string) { }  // pointer
-func (u User) GetName() string { }       // value - inconsistent!
+func (u *User) SetName(name string) { u.name = name }   // pointer
+func (u User) GetName() string { return u.name }        // value - inconsistent!
 ```
 
 ✅ **Good** - Consistent receivers:
 ```go
-func (u *User) SetName(name string) { }  // pointer
-func (u *User) GetName() string { }      // pointer - consistent!
+func (u *User) SetName(name string) { u.name = name }   // pointer
+func (u *User) GetName() string { return u.name }       // pointer - consistent!
 ```
 
 ## Contributing
