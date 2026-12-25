@@ -1,4 +1,4 @@
-.PHONY: clean lint test build
+.PHONY: clean lint test build corpus
 
 default: clean lint test build
 
@@ -15,3 +15,5 @@ test: clean
 lint:
 	golangci-lint run
 
+corpus:
+	@./scripts/corpus-diff.sh $(BASE)
