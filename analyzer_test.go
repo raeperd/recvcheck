@@ -32,6 +32,10 @@ func TestAnalyzer(t *testing.T) {
 			desc:     "exclusionswildcard",
 			settings: recvcheck.Settings{DisableBuiltin: true, Exclusions: []string{"*.Value"}},
 		},
+		{
+			desc:     "generics",
+			settings: recvcheck.Settings{Exclusions: []string{"Stack.Push"}},
+		},
 	}
 
 	for _, test := range testCases {

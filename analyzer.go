@@ -127,9 +127,17 @@ type structType struct {
 func recvTypeIdent(r ast.Expr) (*ast.Ident, bool) {
 	switch n := r.(type) {
 	case *ast.StarExpr:
-		if i, ok := n.X.(*ast.Ident); ok {
-			return i, true
-		}
+		i, _ := recvTypeIdent(n.X)
+		return i, true
+
+	case *ast.ParenExpr:
+		return recvTypeIdent(n.X)
+
+	case *ast.IndexExpr:
+		return recvTypeIdent(n.X)
+
+	case *ast.IndexListExpr:
+		return recvTypeIdent(n.X)
 
 	case *ast.Ident:
 		return n, false
