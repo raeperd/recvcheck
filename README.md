@@ -88,7 +88,7 @@ golangci-lint run
 
 Output:
 ```
-main.go:8:6: the methods of "RPC" use pointer receiver and non-pointer receiver.
+main.go:8:6: the methods of "RPC" use pointer receiver and non-pointer receiver. Value receiver on version
 ```
 
 ## Configuration

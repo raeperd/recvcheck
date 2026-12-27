@@ -1,9 +1,12 @@
 package recvcheck_test
 
 import (
+	"cmp"
+	"slices"
 	"testing"
 
 	"github.com/raeperd/recvcheck"
+	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/analysistest"
 )
 
@@ -36,6 +39,10 @@ func TestAnalyzer(t *testing.T) {
 			desc:     "generics",
 			settings: recvcheck.Settings{Exclusions: []string{"Stack.Push"}},
 		},
+		{
+			desc:     "methodnames",
+			settings: recvcheck.Settings{},
+		},
 	}
 
 	for _, test := range testCases {
@@ -51,5 +58,16 @@ func TestAnalyzer(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAnalyzerOrder(t *testing.T) {
+	result := analysistest.Run(t, analysistest.TestData(), recvcheck.NewAnalyzer(recvcheck.Settings{}), "methodnames")[0]
+
+	if !slices.IsSortedFunc(result.Diagnostics, func(a, b analysis.Diagnostic) int {
+		x, y := result.Pass.Fset.Position(a.Pos), result.Pass.Fset.Position(b.Pos)
+		return cmp.Or(cmp.Compare(x.Filename, y.Filename), cmp.Compare(x.Offset, y.Offset))
+	}) {
+		t.Error("diagnostics are not ordered by filename and offset")
 	}
 }
