@@ -38,7 +38,14 @@ func TestAnalyzer(t *testing.T) {
 		t.Run(test.desc, func(t *testing.T) {
 			a := recvcheck.NewAnalyzer(test.settings)
 
-			analysistest.RunWithSuggestedFixes(t, analysistest.TestData(), a, test.desc)
+			for _, result := range analysistest.Run(t, analysistest.TestData(), a, test.desc) {
+				for _, diagnostic := range result.Diagnostics {
+					// Making a receiver a pointer can change behavior without a compile error: json.Marshal(T{}) ignores a MarshalJSON on *T.
+					if len(diagnostic.SuggestedFixes) > 0 {
+						t.Errorf("%q must not suggest a fix", diagnostic.Message)
+					}
+				}
+			}
 		})
 	}
 }
