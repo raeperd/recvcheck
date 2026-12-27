@@ -1,0 +1,23 @@
+name: Corpus
+
+on:
+  push:
+    branches:
+      - main # fills the Go cache that pull requests, forks included, restore
+  pull_request:
+
+permissions: {}
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # a pull request checks out its merge commit, whose first parent is the base
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache-dependency-path: scripts/corpus-diff.sh # the corpus versions
+      - run: make corpus BASE=HEAD^1 >> "$GITHUB_STEP_SUMMARY"
